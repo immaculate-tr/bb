@@ -1,0 +1,74 @@
+name: RSS AI Editor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rss-ai-editor
+  cancel-in-progress: false
+
+jobs:
+  build-rss:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache local Ollama model
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-llama32-3b-v1
+
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama --version
+
+      - name: Start local Ollama and pull model
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+        run: |
+          ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do
+            if ollama list >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          ollama pull llama3.2:3b
+
+      - name: Generate RSS
+        env:
+          OLLAMA_HOST: http://127.0.0.1:11434
+        run: python scripts/rss_editor.py
+
+      - name: Commit updated rss.xml
+        run: |
+          if git diff --quiet -- rss.xml; then
+            echo "rss.xml has no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rss.xml
+          git commit -m "Update RSS feed"
+          git push
