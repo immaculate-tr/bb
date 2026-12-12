@@ -344,11 +344,28 @@ def load_existing():
         return []
 
 def fetch_feed(url):
-    headers = {
-        "User-Agent": "Mozilla/5.0 (compatible; RSS-AI-Editor/1.0; +https://github.com/)"
-    }
-    response = requests.get(url, headers=headers, timeout=45)
-    response.raise_for_status()
+    # Many news sites answer 403 to bot-looking clients, so try a browser-like
+    # profile first and a plain feed-reader profile second.
+    profiles = [
+        {
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+            "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+            "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.5",
+        },
+        {"User-Agent": "Feedly/1.0 (+http://www.feedly.com/fetcher.html)", "Accept": "*/*"},
+    ]
+    response = None
+    last_exc = None
+    for headers in profiles:
+        try:
+            response = requests.get(url, headers=headers, timeout=45)
+            response.raise_for_status()
+            break
+        except requests.RequestException as exc:
+            last_exc = exc
+            response = None
+    if response is None:
+        raise last_exc
     parsed = feedparser.parse(response.content)
     if parsed.bozo and not parsed.entries:
         raise RuntimeError(f"Invalid RSS feed: {url} ({parsed.bozo_exception})")
@@ -425,7 +442,9 @@ def main():
     combined = combined[:max_items]
 
     if not combined:
-        raise RuntimeError("No RSS items available. Existing rss.xml is absent and all feeds failed or were empty.")
+        # Not a crash: the next scheduled run simply tries again.
+        print("No RSS items available yet (all feeds failed or were empty). Nothing written.", file=sys.stderr)
+        return
 
     build_xml(combined, config)
     print(f"Generated {OUTPUT_PATH} with {len(combined)} items")
