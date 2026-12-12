@@ -1,6 +1,6 @@
 {
   "feed_title": "Otomatik Haber Akışı",
-  "site_url": "https://USERNAME.github.io/REPOSITORY/",
+  "site_url": "https://immaculate-tr.github.io/bb/",
   "language": "tr",
   "max_items": 50,
   "model": "llama3.2:3b",
