@@ -1,0 +1,23 @@
+{
+  "feed_title": "Otomatik Haber Akışı",
+  "site_url": "https://USERNAME.github.io/REPOSITORY/",
+  "language": "tr",
+  "max_items": 50,
+  "model": "llama3.2:3b",
+  "feeds": [
+    "https://www.birgun.net/rss/home"
+  ],
+  "categories": [
+    "Teknoloji",
+    "Gündem",
+    "Ekonomi",
+    "Spor",
+    "Bilim",
+    "Sağlık",
+    "Dünya",
+    "Otomobil",
+    "Eğitim",
+    "Kültür ve Sanat",
+    "Genel"
+  ]
+}
