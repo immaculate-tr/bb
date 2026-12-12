@@ -5,7 +5,10 @@
   "max_items": 50,
   "model": "llama3.2:3b",
   "feeds": [
-    "https://www.birgun.net/rss/home"
+    "https://www.birgun.net/rss/home",
+    "https://www.trthaber.com/sondakika.rss",
+    "https://www.aa.com.tr/tr/rss/default?cat=guncel",
+    "https://www.ntv.com.tr/gundem.rss"
   ],
   "categories": [
     "Teknoloji",
