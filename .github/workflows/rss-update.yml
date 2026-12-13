@@ -63,7 +63,9 @@ jobs:
 
       - name: Commit updated rss.xml
         run: |
-          if git diff --quiet -- rss.xml; then
+          # "git diff" ignores files git has never seen, so the very first rss.xml
+          # was reported as "no changes" and never committed. status covers both cases.
+          if [ -z "$(git status --porcelain -- rss.xml)" ]; then
             echo "rss.xml has no changes"
             exit 0
           fi
